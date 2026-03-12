@@ -32,6 +32,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IProviderService, ProviderService>();
 
+// Audit retention background service
+// — archives hot records after AuditRetention:ArchiveAfterDays (default 90)
+// — purges archived records after AuditRetention:PurgeAfterDays (default 7 years)
+builder.Services.AddHostedService<AuditRetentionService>();
+
 // CORS — allow Angular dev server
 builder.Services.AddCors(options =>
 {

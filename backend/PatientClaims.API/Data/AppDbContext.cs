@@ -15,7 +15,8 @@ namespace PatientClaims.API.Data
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<InsuranceInfo> InsuranceInfos => Set<InsuranceInfo>();
         public DbSet<Provider> Providers => Set<Provider>();
-        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<AuditLog>        AuditLogs        => Set<AuditLog>();
+        public DbSet<AuditLogArchive> AuditLogsArchive => Set<AuditLogArchive>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -44,6 +45,19 @@ namespace PatientClaims.API.Data
                 e.HasIndex(a => a.ChangedAt);
                 e.HasIndex(a => a.CompanyId);
                 e.HasIndex(a => a.UserGuid);
+            });
+
+            modelBuilder.Entity<AuditLogArchive>(e =>
+            {
+                // Id is preserved from AuditLogs — not auto-generated here
+                e.HasKey(a => a.Id);
+                e.Property(a => a.Id).ValueGeneratedNever();
+
+                // Query patterns: by entity, by date range, by company/user
+                e.HasIndex(a => new { a.EntityType, a.EntityId });
+                e.HasIndex(a => a.ChangedAt);
+                e.HasIndex(a => a.ArchivedAt);
+                e.HasIndex(a => a.CompanyId);
             });
         }
     }
