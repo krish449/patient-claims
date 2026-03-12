@@ -1,0 +1,132 @@
+@if (patient(); as p) {
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <a mat-icon-button routerLink="/patients"><mat-icon>arrow_back</mat-icon></a>
+      <div>
+        <h1>{{ p.fullName }}</h1>
+        <span class="subtitle">DOB: {{ p.dateOfBirth | date:'MM/dd/yyyy' }} &bull; Age {{ getAge(p.dateOfBirth) }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <mat-chip [class]="p.isActive ? 'chip-active' : 'chip-inactive'">
+        {{ p.isActive ? 'Active' : 'Inactive' }}
+      </mat-chip>
+      <a mat-raised-button color="primary" [routerLink]="['/patients', p.id, 'edit']">
+        <mat-icon>edit</mat-icon> Edit
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group animationDuration="200ms">
+
+    <!-- Demographics Tab -->
+    <mat-tab label="Demographics">
+      <div class="tab-content">
+        <div class="info-grid">
+          <div class="info-section">
+            <h3>Personal Information</h3>
+            <div class="field-row"><span class="label">Full Name</span><span>{{ p.fullName }}</span></div>
+            <div class="field-row"><span class="label">Gender</span><span>{{ p.gender || '—' }}</span></div>
+            <div class="field-row"><span class="label">SSN</span><span>{{ p.ssn ? '***-**-' + p.ssn.slice(-4) : '—' }}</span></div>
+            <div class="field-row"><span class="label">Phone</span><span>{{ p.phone || '—' }}</span></div>
+            <div class="field-row"><span class="label">Email</span><span>{{ p.email || '—' }}</span></div>
+          </div>
+
+          <div class="info-section">
+            <h3>Address</h3>
+            <div class="field-row"><span class="label">Street</span><span>{{ p.addressLine1 || '—' }}</span></div>
+            <div class="field-row"><span class="label">City / State</span><span>{{ p.city }}, {{ p.state }} {{ p.zipCode }}</span></div>
+          </div>
+
+          <div class="info-section">
+            <h3>Emergency Contact</h3>
+            <div class="field-row"><span class="label">Name</span><span>{{ p.emergencyContactName || '—' }}</span></div>
+            <div class="field-row"><span class="label">Phone</span><span>{{ p.emergencyContactPhone || '—' }}</span></div>
+            <div class="field-row"><span class="label">Relationship</span><span>{{ p.emergencyContactRelationship || '—' }}</span></div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Insurance Tab -->
+    <mat-tab label="Insurance ({{ p.insuranceInfos.length }})">
+      <div class="tab-content">
+        @if (p.insuranceInfos.length === 0) {
+          <p class="no-data">No insurance on file.</p>
+        }
+        @for (ins of p.insuranceInfos; track ins.id) {
+          <div class="insurance-card">
+            <div class="ins-header">
+              <mat-icon>health_and_safety</mat-icon>
+              <strong>{{ ins.insuranceType }}</strong> — {{ ins.insuranceCompanyName }}
+            </div>
+            <div class="ins-grid">
+              <div class="field-row"><span class="label">Policy #</span><span>{{ ins.policyNumber || '—' }}</span></div>
+              <div class="field-row"><span class="label">Group #</span><span>{{ ins.groupNumber || '—' }}</span></div>
+              <div class="field-row"><span class="label">Policy Holder</span><span>{{ ins.policyHolderName || '—' }}</span></div>
+              <div class="field-row"><span class="label">Relationship</span><span>{{ ins.policyHolderRelationship || '—' }}</span></div>
+            </div>
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Audit Trail Tab -->
+    <mat-tab label="Audit Trail">
+      <div class="tab-content">
+        <p class="audit-desc">
+          <mat-icon>history</mat-icon>
+          Every create, update, and delete for this patient is automatically captured with timestamp, user, and field-level changes.
+        </p>
+
+        @if (auditLoading()) {
+          <div class="center"><mat-spinner diameter="32"></mat-spinner></div>
+        } @else if (auditLogs().length === 0) {
+          <p class="no-data">No audit history yet.</p>
+        } @else {
+          <table mat-table [dataSource]="auditLogs()" class="audit-table">
+            <ng-container matColumnDef="changedAt">
+              <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+              <td mat-cell *matCellDef="let a">{{ a.changedAt | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Action</th>
+              <td mat-cell *matCellDef="let a">
+                <mat-chip [class]="'action-' + a.action.toLowerCase()">{{ a.action }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="changedBy">
+              <th mat-header-cell *matHeaderCellDef>Changed By</th>
+              <td mat-cell *matCellDef="let a">
+                <div>{{ a.username }}</div>
+                @if (a.userGuid) {
+                  <span class="guid-badge" [matTooltip]="'UserGuid: ' + a.userGuid">{{ a.userGuid | slice:0:8 }}…</span>
+                }
+                @if (a.notes) {
+                  <div class="audit-note" [matTooltip]="a.notes"><mat-icon>note</mat-icon> {{ a.notes | slice:0:30 }}</div>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="changedFields">
+              <th mat-header-cell *matHeaderCellDef>Changed Fields</th>
+              <td mat-cell *matCellDef="let a">
+                <span class="changed-fields" [matTooltip]="a.newValues || ''">
+                  {{ parseJson(a.changedFields) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="auditColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: auditColumns;"></tr>
+          </table>
+        }
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+}

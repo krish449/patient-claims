@@ -1,0 +1,177 @@
+<div class="page-header">
+  <a mat-icon-button routerLink="/patients"><mat-icon>arrow_back</mat-icon></a>
+  <h1>{{ isEdit ? 'Edit Patient' : 'New Patient' }}</h1>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()" class="form-card">
+
+  <!-- Demographics -->
+  <section>
+    <h2 class="section-title"><mat-icon>person</mat-icon> Demographics</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>First Name *</mat-label>
+        <input matInput formControlName="firstName">
+        @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Middle Name</mat-label>
+        <input matInput formControlName="middleName">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Last Name *</mat-label>
+        <input matInput formControlName="lastName">
+        @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
+          <mat-error>Required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Date of Birth *</mat-label>
+        <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth">
+        <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+        <mat-datepicker #dobPicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Gender</mat-label>
+        <mat-select formControlName="gender">
+          @for (g of genders; track g) {
+            <mat-option [value]="g">{{ g }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>SSN</mat-label>
+        <input matInput formControlName="ssn" placeholder="XXX-XX-XXXX">
+      </mat-form-field>
+    </div>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <!-- Address -->
+  <section>
+    <h2 class="section-title"><mat-icon>home</mat-icon> Address</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Address Line 1</mat-label>
+        <input matInput formControlName="addressLine1">
+      </mat-form-field>
+    </div>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>State</mat-label>
+        <mat-select formControlName="state">
+          @for (s of states; track s) {
+            <mat-option [value]="s">{{ s }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Zip Code</mat-label>
+        <input matInput formControlName="zipCode">
+      </mat-form-field>
+    </div>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email">
+      </mat-form-field>
+    </div>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <!-- Emergency Contact -->
+  <section>
+    <h2 class="section-title"><mat-icon>emergency</mat-icon> Emergency Contact</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="emergencyContactName">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="emergencyContactPhone">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Relationship</mat-label>
+        <input matInput formControlName="emergencyContactRelationship">
+      </mat-form-field>
+    </div>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <!-- Insurance -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title"><mat-icon>health_and_safety</mat-icon> Insurance</h2>
+      <button mat-stroked-button type="button" (click)="addInsurance()" [disabled]="insuranceArray.length >= 3">
+        <mat-icon>add</mat-icon> Add Insurance
+      </button>
+    </div>
+
+    <div formArrayName="insuranceInfos">
+      @for (ctrl of insuranceArray.controls; track $index; let i = $index) {
+        <div [formGroupName]="i" class="insurance-block">
+          <div class="insurance-header">
+            <span class="insurance-label">{{ insuranceTypes[i] || 'Insurance' }} Plan</span>
+            <button mat-icon-button type="button" color="warn" (click)="removeInsurance(i)" [disabled]="insuranceArray.length === 1">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Insurance Type</mat-label>
+              <mat-select formControlName="insuranceType">
+                @for (t of insuranceTypes; track t) {
+                  <mat-option [value]="t">{{ t }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Insurance Company *</mat-label>
+              <input matInput formControlName="insuranceCompanyName">
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Policy Number</mat-label>
+              <input matInput formControlName="policyNumber">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Group Number</mat-label>
+              <input matInput formControlName="groupNumber">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Policy Holder Name</mat-label>
+              <input matInput formControlName="policyHolderName">
+            </mat-form-field>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div class="form-actions">
+    <a mat-stroked-button routerLink="/patients">Cancel</a>
+    <button mat-raised-button color="primary" type="submit" [disabled]="saving()">
+      @if (saving()) { <mat-spinner diameter="20"></mat-spinner> }
+      @else { {{ isEdit ? 'Update Patient' : 'Create Patient' }} }
+    </button>
+  </div>
+</form>

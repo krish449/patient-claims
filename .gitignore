@@ -1,0 +1,28 @@
+# ── .NET / ASP.NET Core ───────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
+appsettings.Development.json
+
+# ── Entity Framework migrations build output ──────────────────────────────────
+# keep Migrations/ source; ignore compiled output already excluded by bin/
+
+# ── Angular / Node ────────────────────────────────────────────────────────────
+node_modules/
+dist/
+.angular/
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+*.pfx
+*.p12
+secrets.json

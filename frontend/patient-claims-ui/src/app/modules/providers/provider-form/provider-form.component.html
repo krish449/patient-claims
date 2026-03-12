@@ -1,0 +1,123 @@
+<div class="page-header">
+  <a mat-icon-button routerLink="/providers"><mat-icon>arrow_back</mat-icon></a>
+  <h1>{{ isEdit ? 'Edit Provider' : 'New Provider' }}</h1>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()" class="form-card">
+
+  <section>
+    <h2 class="section-title"><mat-icon>medical_services</mat-icon> Provider Information</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>First Name *</mat-label>
+        <input matInput formControlName="firstName">
+        @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) { <mat-error>Required</mat-error> }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Last Name *</mat-label>
+        <input matInput formControlName="lastName">
+        @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) { <mat-error>Required</mat-error> }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Credentials (MD, DO, NP…)</mat-label>
+        <input matInput formControlName="credentials">
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>NPI (10 digits) *</mat-label>
+        <input matInput formControlName="npi" maxlength="10">
+        @if (form.get('npi')?.hasError('required') && form.get('npi')?.touched) { <mat-error>Required</mat-error> }
+        @if (form.get('npi')?.hasError('pattern')) { <mat-error>Must be 10 digits</mat-error> }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Tax ID</mat-label>
+        <input matInput formControlName="taxId">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Provider Type</mat-label>
+        <mat-select formControlName="providerType">
+          @for (t of providerTypes; track t) {
+            <mat-option [value]="t">{{ t }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="span-2">
+        <mat-label>Specialty</mat-label>
+        <input matInput formControlName="specialty">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone">
+      </mat-form-field>
+    </div>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <section>
+    <h2 class="section-title"><mat-icon>home</mat-icon> Address & Contact</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Address</mat-label>
+        <input matInput formControlName="addressLine1">
+      </mat-form-field>
+    </div>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>State</mat-label>
+        <mat-select formControlName="state">
+          @for (s of states; track s) { <mat-option [value]="s">{{ s }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Zip</mat-label>
+        <input matInput formControlName="zipCode">
+      </mat-form-field>
+    </div>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Fax</mat-label>
+        <input matInput formControlName="fax">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email">
+      </mat-form-field>
+    </div>
+  </section>
+
+  <mat-divider></mat-divider>
+
+  <section>
+    <h2 class="section-title"><mat-icon>verified</mat-icon> License</h2>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>License Number</mat-label>
+        <input matInput formControlName="licenseNumber">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>License State</mat-label>
+        <mat-select formControlName="licenseState">
+          @for (s of states; track s) { <mat-option [value]="s">{{ s }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a mat-stroked-button routerLink="/providers">Cancel</a>
+    <button mat-raised-button color="primary" type="submit" [disabled]="saving()">
+      @if (saving()) { <mat-spinner diameter="20"></mat-spinner> }
+      @else { {{ isEdit ? 'Update Provider' : 'Create Provider' }} }
+    </button>
+  </div>
+</form>

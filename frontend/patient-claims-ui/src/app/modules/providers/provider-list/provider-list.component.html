@@ -1,0 +1,79 @@
+<div class="page-header">
+  <div>
+    <h1>Providers</h1>
+    <p class="subtitle">Manage physician and billing provider profiles</p>
+  </div>
+  <a mat-raised-button color="primary" routerLink="/providers/new">
+    <mat-icon>add</mat-icon> New Provider
+  </a>
+</div>
+
+<div class="toolbar-row">
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search providers…</mat-label>
+    <input matInput [(ngModel)]="search" (keyup.enter)="onSearch()" placeholder="Name, NPI, specialty">
+    <mat-icon matSuffix (click)="onSearch()" style="cursor:pointer">search</mat-icon>
+  </mat-form-field>
+</div>
+
+<div class="table-card">
+  @if (loading()) {
+    <div class="loading-overlay"><mat-spinner diameter="40"></mat-spinner></div>
+  }
+
+  <table mat-table [dataSource]="providers()" class="full-width">
+    <ng-container matColumnDef="fullName">
+      <th mat-header-cell *matHeaderCellDef>Provider Name</th>
+      <td mat-cell *matCellDef="let p">
+        <a [routerLink]="['/providers', p.id]" class="provider-link">
+          {{ p.fullName }}{{ p.credentials ? ', ' + p.credentials : '' }}
+        </a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="npi">
+      <th mat-header-cell *matHeaderCellDef>NPI</th>
+      <td mat-cell *matCellDef="let p"><code>{{ p.npi }}</code></td>
+    </ng-container>
+
+    <ng-container matColumnDef="specialty">
+      <th mat-header-cell *matHeaderCellDef>Specialty</th>
+      <td mat-cell *matCellDef="let p">{{ p.specialty || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="providerType">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let p">{{ p.providerType || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="phone">
+      <th mat-header-cell *matHeaderCellDef>Phone</th>
+      <td mat-cell *matCellDef="let p">{{ p.phone || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let p">
+        <mat-chip [class]="p.isActive ? 'chip-active' : 'chip-inactive'">
+          {{ p.isActive ? 'Active' : 'Inactive' }}
+        </mat-chip>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let p">
+        <a mat-icon-button [routerLink]="['/providers', p.id]" matTooltip="View"><mat-icon>visibility</mat-icon></a>
+        <a mat-icon-button [routerLink]="['/providers', p.id, 'edit']" matTooltip="Edit"><mat-icon>edit</mat-icon></a>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td [attr.colspan]="displayedColumns.length" class="no-data">No providers found.</td>
+    </tr>
+  </table>
+
+  <mat-paginator [length]="totalCount()" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 50]" (page)="onPage($event)"></mat-paginator>
+</div>

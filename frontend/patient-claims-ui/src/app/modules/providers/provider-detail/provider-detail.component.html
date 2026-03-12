@@ -1,0 +1,96 @@
+@if (provider(); as p) {
+  <div class="page-header">
+    <div class="header-left">
+      <a mat-icon-button routerLink="/providers"><mat-icon>arrow_back</mat-icon></a>
+      <div>
+        <h1>{{ p.fullName }}{{ p.credentials ? ', ' + p.credentials : '' }}</h1>
+        <span class="subtitle">{{ p.specialty || 'General' }} &bull; NPI: {{ p.npi }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <mat-chip [class]="p.isActive ? 'chip-active' : 'chip-inactive'">{{ p.isActive ? 'Active' : 'Inactive' }}</mat-chip>
+      <a mat-raised-button color="primary" [routerLink]="['/providers', p.id, 'edit']">
+        <mat-icon>edit</mat-icon> Edit
+      </a>
+    </div>
+  </div>
+
+  <mat-tab-group animationDuration="200ms">
+    <mat-tab label="Profile">
+      <div class="tab-content">
+        <div class="info-grid">
+          <div class="info-section">
+            <h3>Credentials</h3>
+            <div class="field-row"><span class="label">NPI</span><code>{{ p.npi }}</code></div>
+            <div class="field-row"><span class="label">Type</span><span>{{ p.providerType || '—' }}</span></div>
+            <div class="field-row"><span class="label">Specialty</span><span>{{ p.specialty || '—' }}</span></div>
+            <div class="field-row"><span class="label">Tax ID</span><span>{{ p.taxId || '—' }}</span></div>
+            <div class="field-row"><span class="label">License</span><span>{{ p.licenseNumber || '—' }} ({{ p.licenseState || '—' }})</span></div>
+          </div>
+          <div class="info-section">
+            <h3>Contact</h3>
+            <div class="field-row"><span class="label">Phone</span><span>{{ p.phone || '—' }}</span></div>
+            <div class="field-row"><span class="label">Fax</span><span>{{ p.fax || '—' }}</span></div>
+            <div class="field-row"><span class="label">Email</span><span>{{ p.email || '—' }}</span></div>
+            <div class="field-row"><span class="label">Address</span><span>{{ p.addressLine1 || '—' }}</span></div>
+            <div class="field-row"><span class="label">City / State</span><span>{{ p.city }}, {{ p.state }} {{ p.zipCode }}</span></div>
+          </div>
+          <div class="info-section">
+            <h3>Record Info</h3>
+            <div class="field-row"><span class="label">Created</span><span>{{ p.createdAt | date:'MM/dd/yyyy' }} by {{ p.createdBy }}</span></div>
+            @if (p.updatedAt) {
+              <div class="field-row"><span class="label">Last Updated</span><span>{{ p.updatedAt | date:'MM/dd/yyyy' }} by {{ p.updatedBy }}</span></div>
+            }
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Audit Trail">
+      <div class="tab-content">
+        <p class="audit-desc">
+          <mat-icon>history</mat-icon>
+          All changes to this provider profile are captured automatically via EF Core ChangeTracker in AppDbContext.SaveChangesAsync.
+        </p>
+        @if (auditLoading()) {
+          <div class="center"><mat-spinner diameter="32"></mat-spinner></div>
+        } @else if (auditLogs().length === 0) {
+          <p class="no-data">No audit history yet.</p>
+        } @else {
+          <table mat-table [dataSource]="auditLogs()" class="audit-table">
+            <ng-container matColumnDef="changedAt">
+              <th mat-header-cell *matHeaderCellDef>Timestamp (UTC)</th>
+              <td mat-cell *matCellDef="let a">{{ a.changedAt | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Action</th>
+              <td mat-cell *matCellDef="let a">
+                <mat-chip [class]="'action-' + a.action.toLowerCase()">{{ a.action }}</mat-chip>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="changedBy">
+              <th mat-header-cell *matHeaderCellDef>Changed By</th>
+              <td mat-cell *matCellDef="let a">
+                <div>{{ a.username }}</div>
+                @if (a.userGuid) {
+                  <span class="guid-badge" [matTooltip]="'UserGuid: ' + a.userGuid">{{ a.userGuid | slice:0:8 }}…</span>
+                }
+                @if (a.notes) {
+                  <div class="audit-note" [matTooltip]="a.notes"><mat-icon>note</mat-icon> {{ a.notes | slice:0:30 }}</div>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="changedFields">
+              <th mat-header-cell *matHeaderCellDef>Changed Fields</th>
+              <td mat-cell *matCellDef="let a">
+                <span class="changed-fields" [matTooltip]="a.newValues || ''">{{ parseFields(a.changedFields) }}</span>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="auditColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: auditColumns;"></tr>
+          </table>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}
